@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ByteBridge | Electronics Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#172033}
+header{background:#101c35;color:white;padding:20px 6%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.logo{font-size:27px;font-weight:bold;color:#38bdf8}
+header span{color:white;font-size:13px}
+.hero{background:linear-gradient(120deg,#101c35,#155e91);color:white;padding:65px 7%;text-align:center}
+.hero h1{font-size:40px;margin:0 0 12px}
+.hero p{color:#dbeafe}
+.search{display:block;margin:25px auto;padding:14px;width:min(90%,450px);border:0;border-radius:8px;font-size:16px}
+.container{padding:30px 6%}
+.categories{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+.categories button{border:0;padding:11px 18px;border-radius:20px;background:#dce8f7;cursor:pointer}
+.categories button.active{background:#0879c9;color:white}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;padding:18px;border-radius:13px;box-shadow:0 3px 14px #0000000d}
+.product-icon{height:130px;display:grid;place-items:center;background:#edf5ff;border-radius:10px;font-size:65px}
+.card h3{margin-bottom:7px}
+.price{color:#0879c9;font-size:20px;font-weight:bold}
+.card button{width:100%;padding:12px;border:0;border-radius:7px;background:#0879c9;color:white;cursor:pointer;margin-top:8px}
+.cart{background:white;padding:20px;border-radius:12px;margin-top:35px}
+.order{background:#16a34a!important}
+footer{background:#101c35;color:white;text-align:center;padding:25px;margin-top:40px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⚡ ByteBridge</div>
+  <span>Connecting You to Better Technology</span>
+  <span>🛒 Cart: <b id="count">0</b></span>
+</header>
+
+<section class="hero">
+  <h1>Welcome to ByteBridge</h1>
+  <p>Your Trusted Online Electronics & Accessories Store</p>
+  <input class="search" id="search" placeholder="Search products..." oninput="render()">
+</section>
+
+<main class="container">
+  <h2>Explore Our Products</h2>
+  <div class="categories">
+    <button class="active" onclick="category('All',this)">All</button>
+    <button onclick="category('Networking',this)">Networking</button>
+    <button onclick="category('Computer',this)">Computer</button>
+    <button onclick="category('Accessories',this)">Accessories</button>
+  </div>
+
+  <div class="products" id="products"></div>
+
+  <section class="cart">
+    <h2>🛒 Your Shopping Cart</h2>
+    <div id="cartItems">Your cart is empty.</div>
+    <h3 id="total">Total: Rs. 0</h3>
+    <button class="order" onclick="order()">Order via WhatsApp</button>
+  </section>
+</main>
+
+<footer>
+  <h2>ByteBridge</h2>
+  <p>Quality Products | Affordable Prices</p>
+  <p>© 2026 ByteBridge. All Rights Reserved.</p>
+</footer>
+
+<script>
+const products=[
+ {name:"WiFi Repeater",price:1800,icon:"📶",cat:"Networking"},
+ {name:"WiFi Router",price:2500,icon:"📡",cat:"Networking"},
+ {name:"Wireless Mouse",price:650,icon:"🖱️",cat:"Computer"},
+ {name:"Gaming Keyboard",price:1500,icon:"⌨️",cat:"Computer"},
+ {name:"USB Flash Drive",price:700,icon:"💾",cat:"Accessories"},
+ {name:"Headphones",price:1200,icon:"🎧",cat:"Accessories"},
+ {name:"SSD Storage",price:3200,icon:"💽",cat:"Computer"},
+ {name:"USB Type-C Cable",price:350,icon:"🔌",cat:"Accessories"}
+];
+let selected="All";
+let cart=[];
+
+function category(c,btn){
+ selected=c;
+ document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+
+function render(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let list=products.map((p,i)=>({...p,id:i})).filter(p=>
+ (selected==="All"||p.cat===selected)&&p.name.toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.map(p=>`
+ <div class="card">
+ <div class="product-icon">${p.icon}</div>
+ <h3>${p.name}</h3>
+ <div class="price">Rs. ${p.price.toLocaleString("en-IN")}</div>
+ <button onclick="add(${p.id})">Add to Cart</button>
+ </div>`).join("")||"No products found.";
+}
+
+function add(id){
+ cart.push(products[id]);
+ updateCart();
+}
+function updateCart(){
+ document.getElementById("count").innerText=cart.length;
+ document.getElementById("cartItems").innerHTML=cart.length?
+ cart.map((p,i)=>`<p>${p.name} - Rs. ${p.price} <button onclick="removeItem(${i})">Remove</button></p>`).join("")
+ :"Your cart is empty.";
+ let total=cart.reduce((s,p)=>s+p.price,0);
+ document.getElementById("total").innerText="Total: Rs. "+total.toLocaleString("en-IN");
+}
+function removeItem(i){
+ cart.splice(i,1);
+ updateCart();
+}
+function order(){
+ if(!cart.length){alert("Please add products first!");return;}
+ let msg="Hello ByteBridge! I want to order:\n"+
+ cart.map(p=>p.name+" - Rs. "+p.price).join("\n")+
+ "\nTotal: Rs. "+cart.reduce((s,p)=>s+p.price,0);
+ alert("Demo only: Set your official WhatsApp number in the code before accepting orders.");
+}
+render();
+</script>
+</body>
+</html>
